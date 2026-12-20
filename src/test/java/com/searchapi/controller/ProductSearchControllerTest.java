@@ -4,6 +4,7 @@ import com.searchapi.exception.GlobalExceptionHandler;
 import com.searchapi.model.Category;
 import com.searchapi.model.ProductDto;
 import com.searchapi.model.SearchResponse;
+import com.searchapi.service.InvalidSearchException;
 import com.searchapi.service.ProductSearchService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,17 +57,18 @@ class ProductSearchControllerTest {
     @Test
     void search_returns400ForInvalidCategory() throws Exception {
         when(searchService.search("", "TO", "PREFIX", 0, 20))
-                .thenThrow(new IllegalArgumentException("category must be TOOLS, OFFICE, or ELECTRONICS"));
+                .thenThrow(new InvalidSearchException("category must be TOOLS, OFFICE, or ELECTRONICS"));
 
         mockMvc.perform(get("/api/products/search").param("category", "TO"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("category must be TOOLS, OFFICE, or ELECTRONICS"));
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("category must be TOOLS, OFFICE, or ELECTRONICS"));
     }
-
     @Test
     void search_returns400ForNonNumericSize() throws Exception {
         mockMvc.perform(get("/api/products/search").param("size", "abc"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").exists());
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("size must be a valid integer"));
     }
 }
