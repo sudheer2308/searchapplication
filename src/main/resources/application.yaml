@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: searchapplication
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27018/catalog?serverSelectionTimeoutMS=3000}
+      auto-index-creation: true
+server:
+  port: ${PORT:8081}
+
+app:
+  seed:
+    enabled: ${SEED_ENABLED:true}
+
